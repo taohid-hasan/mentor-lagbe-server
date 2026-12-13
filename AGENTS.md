@@ -20,13 +20,14 @@ API base URL comes from NEXT_PUBLIC_API_URL.
 10. Use sonner toasts for every submit / CRUD / auth action. Add loading + error states.
 
 ## Session Notes (latest first)
+- S3: Configured BetterAuth in `src/config/auth.js` with `mongodbAdapter` (`user.modelName: "users"`), email+password enabled, `additionalFields` (`role`, `phone`, `bio`, `plan`), `databaseHooks.user.create.before` forcing `role` to `student` unless `tutor` (never `admin`) and `plan` to `free`, `trustedOrigins` from `CLIENT_URL`, production cross-domain cookies (`sameSite: "none"`, `secure: true`), and mounted `toNodeHandler` at `/api/auth/*splat` before `express.json()` in `src/app.js`. Verified sign-up (`tutor` & `admin`->`student`) and sign-in via `curl`.
 - S2: Added `src/config/db.js` with `globalThis`-cached reusable `MongoClient`, connect-on-first-request (`connectDB`, `ensureDbConnection`), ping verification, and collection helpers (`getCollection`, `getUsersCollection`, `getTuitionsCollection`, `getApplicationsCollection`, `getPaymentsCollection`). Verified MongoDB ping (`{ ok: 1 }`).
 - S1: Set up `src/{config,routes,middlewares,controllers,utils}` and `src/app.js`, updated `index.js` entry (preserving `/test` and `/facilities`), configured `dotenv`, `cors` (`CLIENT_URL`, `credentials: true`), `GET /` health route, 404 JSON + global error handlers, `.env.example`, `.gitignore` (`!.env.example`), and `dev`/`start` scripts.
 
 ## Checklist
 - [x] S1  Inspect package.json/folder. Set up structure: src/{config,routes,middlewares,controllers,utils}, app entry, dotenv, cors (allow CLIENT_URL, credentials), health route GET /. Add .env.example.
 - [x] S2  MongoDB connection helper (reuse single client, works on serverless/Vercel). Export getCollection helpers for users, tuitions, applications, payments. Test ping.
-- [ ] S3  BetterAuth on server with MongoDB adapter. Email+password. Extra user fields: role (student|tutor, default student), phone, bio, plan (default free). Mount handler at /api/auth/*.
+- [x] S3  BetterAuth on server with MongoDB adapter. Email+password. Extra user fields: role (student|tutor, default student), phone, bio, plan (default free). Mount handler at /api/auth/*.
 - [ ] S4  JWT: endpoint that verifies the BetterAuth session and returns a signed JWT (email, role). Middlewares: verifyToken, verifyStudent, verifyTutor, verifyAdmin.
 - [ ] S5  Users API: GET /users/me, PATCH /users/me (name, phone, bio, image). Admin: GET /users, PATCH /users/:id/role.
 - [ ] S6  Tuitions public API: GET /tuitions with server-side search (title/subject), filters (subject, classLevel, mode), pagination (skip/limit) only approved + isActive. GET /tuitions/:id. GET /tuitions/latest (6).
