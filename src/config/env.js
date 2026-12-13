@@ -2,7 +2,7 @@ import "dotenv/config";
 
 const parseAllowedOrigins = (value) => {
   if (!value) {
-    return "http://localhost:3000";
+    return ["http://localhost:3000"];
   }
 
   const origins = value
@@ -10,13 +10,18 @@ const parseAllowedOrigins = (value) => {
     .map((origin) => origin.trim())
     .filter(Boolean);
 
-  return origins.length === 1 ? origins[0] : origins;
+  return origins.length > 0 ? origins : ["http://localhost:3000"];
 };
+
+const allowedOrigins = parseAllowedOrigins(process.env.CLIENT_URL);
 
 export const env = {
   nodeEnv: process.env.NODE_ENV || "development",
   port: Number(process.env.PORT) || 5000,
-  clientOrigin: parseAllowedOrigins(process.env.CLIENT_URL),
+  clientOrigin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
+  trustedOrigins: allowedOrigins,
   mongodbUri: process.env.MONGODB_URI || process.env.MONGO_URI || "",
+  betterAuthSecret: process.env.BETTER_AUTH_SECRET || "",
+  betterAuthUrl: process.env.BETTER_AUTH_URL || `http://localhost:${Number(process.env.PORT) || 5000}`,
+  jwtSecret: process.env.JWT_SECRET || "",
 };
-

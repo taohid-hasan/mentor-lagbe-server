@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
+import { toNodeHandler } from "better-auth/node";
 import { env } from "./config/env.js";
+import { getAuth } from "./config/auth.js";
 import { getHealth } from "./controllers/health.controller.js";
 import apiRouter from "./routes/index.js";
 import { errorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
@@ -14,6 +16,15 @@ app.use(
     credentials: true,
   }),
 );
+
+app.all(
+  "/api/auth/*splat",
+  asyncHandler(async (req, res) => {
+    const auth = await getAuth();
+    return toNodeHandler(auth)(req, res);
+  }),
+);
+
 app.use(express.json());
 
 app.get("/", getHealth);
