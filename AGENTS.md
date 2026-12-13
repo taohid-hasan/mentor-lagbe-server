@@ -1,0 +1,55 @@
+# MentorLagbe [SERVER] - Agent Handoff
+
+## Project (short)
+Tuition finder platform. Roles: student, tutor, admin. Plans: free, pro (Stripe).
+Client: Next.js App Router + TypeScript + shadcn/ui + BetterAuth + sonner.
+Server (separate repo): Express + MongoDB (collections: users, tuitions, applications, payments).
+API base URL comes from NEXT_PUBLIC_API_URL.
+
+## Rules (follow strictly)
+1. Read ONLY this file first. Do not scan the whole repo. Open only files you need.
+2. Do exactly ONE unchecked task from the checklist below, then STOP.
+3. After the task: run `npm run build` (or `npm run lint` if build is slow). Fix errors.
+4. Then run: `git add -A` and `git commit -m "<type>: <short message>"`.
+   Types: feat, fix, style, refactor, chore, docs. Never commit .env files.
+5. Tick the task in the checklist, update "Session Notes", commit that too (docs: update handoff).
+6. Do NOT push. Do NOT run `/init`. Do NOT rewrite existing working files.
+7. Keep replies short. No long explanations. No repeating code back to me.
+8. Secrets only in .env.local (client) / .env (server). Never hardcode keys.
+9. UI: one consistent theme, same button style, same heading style, equal-height cards, fully responsive.
+10. Use sonner toasts for every submit / CRUD / auth action. Add loading + error states.
+
+## Session Notes (latest first)
+- S1: Set up `src/{config,routes,middlewares,controllers,utils}` and `src/app.js`, updated `index.js` entry (preserving `/test` and `/facilities`), configured `dotenv`, `cors` (`CLIENT_URL`, `credentials: true`), `GET /` health route, 404 JSON + global error handlers, `.env.example`, `.gitignore` (`!.env.example`), and `dev`/`start` scripts.
+
+## Checklist
+- [x] S1  Inspect package.json/folder. Set up structure: src/{config,routes,middlewares,controllers,utils}, app entry, dotenv, cors (allow CLIENT_URL, credentials), health route GET /. Add .env.example.
+- [ ] S2  MongoDB connection helper (reuse single client, works on serverless/Vercel). Export getCollection helpers for users, tuitions, applications, payments. Test ping.
+- [ ] S3  BetterAuth on server with MongoDB adapter. Email+password. Extra user fields: role (student|tutor, default student), phone, bio, plan (default free). Mount handler at /api/auth/*.
+- [ ] S4  JWT: endpoint that verifies the BetterAuth session and returns a signed JWT (email, role). Middlewares: verifyToken, verifyStudent, verifyTutor, verifyAdmin.
+- [ ] S5  Users API: GET /users/me, PATCH /users/me (name, phone, bio, image). Admin: GET /users, PATCH /users/:id/role.
+- [ ] S6  Tuitions public API: GET /tuitions with server-side search (title/subject), filters (subject, classLevel, mode), pagination (skip/limit) only approved + isActive. GET /tuitions/:id. GET /tuitions/latest (6).
+- [ ] S7  Tutor tuitions API (verifyTutor): POST (free plan max 2, status pending, isActive true), GET mine, PATCH, DELETE, PATCH toggle active.
+- [ ] S8  Admin tuitions API (verifyAdmin): GET all, PATCH approvalStatus approved/rejected.
+- [ ] S9  Applications API: student POST (block duplicate tuitionId+studentEmail), GET mine, DELETE if pending. Tutor: GET applicants, PATCH status accepted/rejected.
+- [ ] S10 Stripe: POST /payments/create-checkout-session (tutor $15, student $10), POST /payments/verify (session_id) + webhook. Insert payments doc, set users.plan='pro'. No duplicate insert for same session.
+- [ ] S11 Stats endpoints: student overview, tutor overview, admin overview (users, tutors, pending vs approved, revenue). Admin GET /payments.
+- [ ] S12 Bookmarks (free max 5, pro unlimited): add/remove/list. Add to users or separate field, keep 4 collections only.
+- [ ] S13 Reviews/ratings for accepted students (1-5 + feedback), stored inside tuitions or applications.
+- [ ] S14 Seed script (scripts/seed.js): 3 tutors, 1 admin, 12+ approved tuitions across Math, Physics, Programming, IELTS, English, Chemistry etc, sample applications. Idempotent.
+- [ ] S15 Production hardening: CORS for deployed client, error handler, 404 JSON, vercel.json if needed, README (purpose, features, packages, env list, admin creds).
+
+## API Contract (source of truth, do not rename)
+Base: {API_URL}/api. Auth header for protected routes: `Authorization: Bearer <jwt>`.
+Auth: BetterAuth at /api/auth/* (cookie session). GET /api/jwt -> { token } (needs session).
+Users: GET/PATCH /users/me | GET /admin/users | PATCH /admin/users/:id/role
+Public tuitions: GET /tuitions?search=&subject=&classLevel=&mode=&page=1&limit=9 -> { items,total,page,pages }
+  GET /tuitions/latest (6) | GET /tuitions/filters (distinct subjects, classLevels) | GET /tuitions/:id | GET /tuitions/:id/reviews
+Tutor (verifyTutor): POST/GET /tutor/tuitions | PATCH/DELETE /tutor/tuitions/:id | PATCH /tutor/tuitions/:id/toggle
+  GET /tutor/applicants | PATCH /tutor/applications/:id/status | GET /tutor/stats
+Student (verifyStudent): POST/GET /student/applications | DELETE /student/applications/:id (pending only) | GET /student/stats
+  GET /student/bookmarks | POST/DELETE /student/bookmarks/:tuitionId | POST /student/tuitions/:id/reviews
+Admin (verifyAdmin): GET /admin/tuitions | PATCH /admin/tuitions/:id/status | GET /admin/payments | GET /admin/stats
+Payments: POST /payments/checkout (plan from user role) | POST /payments/verify {sessionId} | POST /payments/webhook (raw body)
+Only 4 collections: users (bookmarks[] inside), tuitions (reviews[] inside), applications, payments.
+Errors: JSON { message }. Status codes: 401 no token, 403 wrong role, 404, 409 duplicate, 402/403 plan limit.
