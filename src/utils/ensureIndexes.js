@@ -1,11 +1,17 @@
-import { getTuitionsCollection } from "../config/db.js";
+import {
+  getApplicationsCollection,
+  getTuitionsCollection,
+} from "../config/db.js";
 
 const GLOBAL_INDEXES_KEY = "__mentorLagbeIndexesPromise";
 
 export const ensureIndexes = async () => {
   if (!globalThis[GLOBAL_INDEXES_KEY]) {
     globalThis[GLOBAL_INDEXES_KEY] = (async () => {
-      const tuitions = await getTuitionsCollection();
+      const [tuitions, applications] = await Promise.all([
+        getTuitionsCollection(),
+        getApplicationsCollection(),
+      ]);
 
       await Promise.all([
         tuitions.createIndex({ approvalStatus: 1, isActive: 1, createdAt: -1 }),
@@ -17,6 +23,12 @@ export const ensureIndexes = async () => {
           mode: 1,
         }),
         tuitions.createIndex({ tutorEmail: 1, createdAt: -1 }),
+        applications.createIndex(
+          { tuitionId: 1, studentEmail: 1 },
+          { unique: true },
+        ),
+        applications.createIndex({ studentEmail: 1, appliedAt: -1 }),
+        applications.createIndex({ tutorEmail: 1, appliedAt: -1 }),
       ]);
     })().catch((error) => {
       globalThis[GLOBAL_INDEXES_KEY] = null;

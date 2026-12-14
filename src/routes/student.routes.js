@@ -1,0 +1,17 @@
+import { Router } from "express";
+import {
+  createStudentApplication,
+  deleteStudentApplication,
+  getStudentApplications,
+} from "../controllers/applications.controller.js";
+import { verifyStudent, verifyToken } from "../middlewares/auth.middleware.js";
+
+const router = Router();
+
+router.use(verifyToken, verifyStudent);
+
+router.post("/applications", createStudentApplication);
+router.get("/applications", getStudentApplications);
+router.delete("/applications/:id", deleteStudentApplication);
+
+export default router;
