@@ -40,7 +40,7 @@ const createRoleMiddleware = (...allowedRoles) =>
     const usersCollection = await getUsersCollection();
     const dbUser = await usersCollection.findOne(
       { email: req.user.email },
-      { projection: { role: 1, plan: 1, email: 1 } },
+      { projection: { role: 1, plan: 1, email: 1, name: 1 } },
     );
 
     if (!dbUser) {
@@ -55,6 +55,7 @@ const createRoleMiddleware = (...allowedRoles) =>
     req.user = {
       ...req.user,
       id: dbUser._id?.toString() || req.user.id,
+      name: dbUser.name || "",
       role: dbRole,
       plan: dbUser.plan || "free",
     };
