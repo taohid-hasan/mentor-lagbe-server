@@ -7,3 +7,6 @@ export const parseObjectId = (id) => {
 
   return new ObjectId(id);
 };
+
+export const escapeRegex = (value) =>
+  String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

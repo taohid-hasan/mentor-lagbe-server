@@ -3,6 +3,7 @@ import { getJwtToken } from "../controllers/auth.controller.js";
 import { verifyToken } from "../middlewares/auth.middleware.js";
 import usersRouter from "./users.routes.js";
 import adminRouter from "./admin.routes.js";
+import tuitionsRouter from "./tuitions.routes.js";
 
 const router = Router();
 
@@ -21,5 +22,6 @@ router.get("/protected-test", verifyToken, (req, res) => {
 
 router.use("/users", usersRouter);
 router.use("/admin", adminRouter);
+router.use("/tuitions", tuitionsRouter);
 
 export default router;
