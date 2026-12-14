@@ -20,6 +20,7 @@ API base URL comes from NEXT_PUBLIC_API_URL.
 10. Use sonner toasts for every submit / CRUD / auth action. Add loading + error states.
 
 ## Session Notes (latest first)
+- S8: Added Admin tuitions API (`src/controllers/adminTuitions.controller.js`, `src/routes/admin.routes.js`): `GET /api/admin/tuitions` (all tuitions sorted newest first, optional `?status=pending|approved|rejected` filter) and `PATCH /api/admin/tuitions/:id/status` (`approved|rejected` validation, ObjectId validation). Verified all 403/400/404/200 cases.
 - S7: Added Tutor tuitions API (`src/controllers/tutorTuitions.controller.js`, `src/routes/tutor.routes.js`, `name` added to `req.user` in `src/middlewares/auth.middleware.js`): `POST /api/tutor/tuitions` (field validation, `Online|Offline` mode, `tutorName`/`tutorEmail`, `approvalStatus: "pending"`, `isActive: true`, free plan max 2 limit returning `403`, pro unlimited), `GET /api/tutor/tuitions`, `PATCH /api/tutor/tuitions/:id` (blocks changing `approvalStatus`), `DELETE /api/tutor/tuitions/:id`, and `PATCH /api/tutor/tuitions/:id/toggle` (flips `isActive`), all scoped by `tutorEmail`. Verified all cases.
 - S6: Added public tuitions API (`src/controllers/tuitions.controller.js`, `src/routes/tuitions.routes.js`, `src/utils/ensureIndexes.js`, `escapeRegex` in `src/utils/validation.js`): `GET /api/tuitions` (regex-escaped `search` on title/subject, `subject`/`classLevel`/`mode` filters, `page`/`limit` default 9, `{ items, total, page, pages }`), `GET /api/tuitions/latest` (6), `GET /api/tuitions/filters` (`subjects`, `classLevels`), and `GET /api/tuitions/:id` (`approved` + `isActive`, ObjectId validation) with `tuitions` indexes. Verified all cases.
 - S5: Added Users API (`src/controllers/users.controller.js`, `src/routes/users.routes.js`, `src/routes/admin.routes.js`, `src/utils/validation.js`): `GET /api/users/me`, `PATCH /api/users/me` (allowlist `name`, `phone`, `bio`, `image`), `GET /api/admin/users`, and `PATCH /api/admin/users/:id/role` (`student|tutor|admin`, ObjectId validation, blocks admin self-demotion). Verified all 401/403/400/404/200 cases.
@@ -36,7 +37,7 @@ API base URL comes from NEXT_PUBLIC_API_URL.
 - [x] S5  Users API: GET /users/me, PATCH /users/me (name, phone, bio, image). Admin: GET /users, PATCH /users/:id/role.
 - [x] S6  Tuitions public API: GET /tuitions with server-side search (title/subject), filters (subject, classLevel, mode), pagination (skip/limit) only approved + isActive. GET /tuitions/:id. GET /tuitions/latest (6).
 - [x] S7  Tutor tuitions API (verifyTutor): POST (free plan max 2, status pending, isActive true), GET mine, PATCH, DELETE, PATCH toggle active.
-- [ ] S8  Admin tuitions API (verifyAdmin): GET all, PATCH approvalStatus approved/rejected.
+- [x] S8  Admin tuitions API (verifyAdmin): GET all, PATCH approvalStatus approved/rejected.
 - [ ] S9  Applications API: student POST (block duplicate tuitionId+studentEmail), GET mine, DELETE if pending. Tutor: GET applicants, PATCH status accepted/rejected.
 - [ ] S10 Stripe: POST /payments/create-checkout-session (tutor $15, student $10), POST /payments/verify (session_id) + webhook. Insert payments doc, set users.plan='pro'. No duplicate insert for same session.
 - [ ] S11 Stats endpoints: student overview, tutor overview, admin overview (users, tutors, pending vs approved, revenue). Admin GET /payments.
