@@ -6,6 +6,7 @@ import adminRouter from "./admin.routes.js";
 import tuitionsRouter from "./tuitions.routes.js";
 import tutorRouter from "./tutor.routes.js";
 import studentRouter from "./student.routes.js";
+import paymentsRouter from "./payments.routes.js";
 
 const router = Router();
 
@@ -27,5 +28,6 @@ router.use("/admin", adminRouter);
 router.use("/tuitions", tuitionsRouter);
 router.use("/tutor", tutorRouter);
 router.use("/student", studentRouter);
+router.use("/payments", paymentsRouter);
 
 export default router;

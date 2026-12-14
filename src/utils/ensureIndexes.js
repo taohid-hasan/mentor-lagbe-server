@@ -1,5 +1,6 @@
 import {
   getApplicationsCollection,
+  getPaymentsCollection,
   getTuitionsCollection,
 } from "../config/db.js";
 
@@ -8,9 +9,10 @@ const GLOBAL_INDEXES_KEY = "__mentorLagbeIndexesPromise";
 export const ensureIndexes = async () => {
   if (!globalThis[GLOBAL_INDEXES_KEY]) {
     globalThis[GLOBAL_INDEXES_KEY] = (async () => {
-      const [tuitions, applications] = await Promise.all([
+      const [tuitions, applications, payments] = await Promise.all([
         getTuitionsCollection(),
         getApplicationsCollection(),
+        getPaymentsCollection(),
       ]);
 
       await Promise.all([
@@ -29,6 +31,8 @@ export const ensureIndexes = async () => {
         ),
         applications.createIndex({ studentEmail: 1, appliedAt: -1 }),
         applications.createIndex({ tutorEmail: 1, appliedAt: -1 }),
+        payments.createIndex({ stripeSessionId: 1 }, { unique: true }),
+        payments.createIndex({ userEmail: 1, paidAt: -1 }),
       ]);
     })().catch((error) => {
       globalThis[GLOBAL_INDEXES_KEY] = null;

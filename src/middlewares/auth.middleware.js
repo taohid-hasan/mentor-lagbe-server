@@ -66,3 +66,4 @@ const createRoleMiddleware = (...allowedRoles) =>
 export const verifyStudent = createRoleMiddleware("student");
 export const verifyTutor = createRoleMiddleware("tutor");
 export const verifyAdmin = createRoleMiddleware("admin");
+export const verifyStudentOrTutor = createRoleMiddleware("student", "tutor");

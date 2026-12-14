@@ -4,6 +4,7 @@ import { toNodeHandler } from "better-auth/node";
 import { env } from "./config/env.js";
 import { getAuth } from "./config/auth.js";
 import { getHealth } from "./controllers/health.controller.js";
+import { handleStripeWebhook } from "./controllers/payments.controller.js";
 import apiRouter from "./routes/index.js";
 import { errorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
 import { asyncHandler } from "./utils/asyncHandler.js";
@@ -23,6 +24,12 @@ app.all(
     const auth = await getAuth();
     return toNodeHandler(auth)(req, res);
   }),
+);
+
+app.post(
+  "/api/payments/webhook",
+  express.raw({ type: "application/json" }),
+  handleStripeWebhook,
 );
 
 app.use(express.json());
