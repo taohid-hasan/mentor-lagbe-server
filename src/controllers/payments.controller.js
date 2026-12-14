@@ -216,3 +216,17 @@ export const handleStripeWebhook = asyncHandler(async (req, res) => {
 
   res.status(200).json({ received: true });
 });
+
+export const getAdminPayments = asyncHandler(async (_req, res) => {
+  await ensureIndexes();
+  const paymentsCollection = await getPaymentsCollection();
+
+  const items = await paymentsCollection
+    .find({})
+    .sort({ paidAt: -1, _id: -1 })
+    .toArray();
+
+  res.status(200).json({
+    items: items.map(formatPayment),
+  });
+});

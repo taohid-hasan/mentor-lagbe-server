@@ -10,12 +10,14 @@ import {
   getTutorApplicants,
   updateApplicationStatus,
 } from "../controllers/applications.controller.js";
+import { getTutorStats } from "../controllers/stats.controller.js";
 import { verifyToken, verifyTutor } from "../middlewares/auth.middleware.js";
 
 const router = Router();
 
 router.use(verifyToken, verifyTutor);
 
+router.get("/stats", getTutorStats);
 router.post("/tuitions", createTutorTuition);
 router.get("/tuitions", getTutorTuitions);
 router.patch("/tuitions/:id", updateTutorTuition);
