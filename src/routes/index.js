@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { getJwtToken } from "../controllers/auth.controller.js";
 import { verifyToken } from "../middlewares/auth.middleware.js";
+import usersRouter from "./users.routes.js";
+import adminRouter from "./admin.routes.js";
 
 const router = Router();
 
@@ -16,5 +18,8 @@ router.get("/protected-test", verifyToken, (req, res) => {
     user: req.user,
   });
 });
+
+router.use("/users", usersRouter);
+router.use("/admin", adminRouter);
 
 export default router;
