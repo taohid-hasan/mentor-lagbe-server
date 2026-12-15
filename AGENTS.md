@@ -20,6 +20,7 @@ API base URL comes from NEXT_PUBLIC_API_URL.
 10. Use sonner toasts for every submit / CRUD / auth action. Add loading + error states.
 
 ## Session Notes (latest first)
+- S13: Added tuition reviews (`src/controllers/reviews.controller.js`, `src/utils/reviews.js`, `src/controllers/tuitions.controller.js`, `src/routes/{student,tuitions}.routes.js`) stored in `tuitions.reviews[]`: `POST /api/student/tuitions/:id/reviews` (accepted application required, `rating` 1-5 + `feedback`, one review per student—updates if exists), `GET /api/tuitions/:id/reviews` (public), and `averageRating` + `reviewCount` included in `GET /api/tuitions/:id`. Verified all 9 cases.
 - S12: Added student bookmarks (`src/controllers/bookmarks.controller.js`, `src/routes/student.routes.js`) stored in `users.bookmarks`: `POST /api/student/bookmarks/:tuitionId` (approved+active check, no duplicates -> `409`, free plan max 5 -> `403`, pro unlimited), `DELETE /api/student/bookmarks/:tuitionId`, and `GET /api/student/bookmarks` (returns full tuition docs). Verified all 9 cases.
 - S11: Added stats & admin payments endpoints (`src/controllers/stats.controller.js`, `getAdminPayments` in `src/controllers/payments.controller.js`, wired into `src/routes/{student,tutor,admin}.routes.js`): `GET /api/student/stats` (`totalApplied`, `accepted`, `pending`, `plan`), `GET /api/tutor/stats` (`totalTuitions`, `activeApproved`, `totalApplicants`, `plan`), `GET /api/admin/stats` (`totalUsers`, `totalTutors`, `pendingTuitions`, `approvedTuitions`, `totalRevenue`), and `GET /api/admin/payments` (newest first). Verified all role guards and aggregations.
 - S10: Added Stripe payments (`src/controllers/payments.controller.js`, `src/routes/payments.routes.js`, unique index `{ stripeSessionId: 1 }` in `src/utils/ensureIndexes.js`, `verifyStudentOrTutor` in `src/middlewares/auth.middleware.js`): `POST /api/payments/checkout` (tutor 1500c `"Pro Tutor"`, student 1000c `"Pro Student"`, rejects admin & existing `pro`), `POST /api/payments/verify`, and `POST /api/payments/webhook` (`express.raw` mounted before `express.json()` in `src/app.js`), sharing `fulfillCheckoutSession` to idempotently insert `payments` and set `users.plan = "pro"`. Verified all 9 cases.
@@ -46,7 +47,7 @@ API base URL comes from NEXT_PUBLIC_API_URL.
 - [x] S10 Stripe: POST /payments/create-checkout-session (tutor $15, student $10), POST /payments/verify (session_id) + webhook. Insert payments doc, set users.plan='pro'. No duplicate insert for same session.
 - [x] S11 Stats endpoints: student overview, tutor overview, admin overview (users, tutors, pending vs approved, revenue). Admin GET /payments.
 - [x] S12 Bookmarks (free max 5, pro unlimited): add/remove/list. Add to users or separate field, keep 4 collections only.
-- [ ] S13 Reviews/ratings for accepted students (1-5 + feedback), stored inside tuitions or applications.
+- [x] S13 Reviews/ratings for accepted students (1-5 + feedback), stored inside tuitions or applications.
 - [ ] S14 Seed script (scripts/seed.js): 3 tutors, 1 admin, 12+ approved tuitions across Math, Physics, Programming, IELTS, English, Chemistry etc, sample applications. Idempotent.
 - [ ] S15 Production hardening: CORS for deployed client, error handler, 404 JSON, vercel.json if needed, README (purpose, features, packages, env list, admin creds).
 
