@@ -20,6 +20,7 @@ API base URL comes from NEXT_PUBLIC_API_URL.
 10. Use sonner toasts for every submit / CRUD / auth action. Add loading + error states.
 
 ## Session Notes (latest first)
+- S14: Added idempotent `scripts/seed.js` (`npm run seed` in `package.json`) using BetterAuth `signUpEmail` + direct role/plan sync: 1 admin (`pro`), 4 tutors (3 `pro`, 1 `free`), 4 students (1 `pro`, 3 `free`), 17 tuitions (14 approved+active across Math, Physics, Chemistry, Programming, IELTS, English, Biology, ICT + 2 pending + 1 rejected), 10 sample applications, and 4 reviews. Verified idempotency across two runs and BetterAuth sign-in.
 - S13: Added tuition reviews (`src/controllers/reviews.controller.js`, `src/utils/reviews.js`, `src/controllers/tuitions.controller.js`, `src/routes/{student,tuitions}.routes.js`) stored in `tuitions.reviews[]`: `POST /api/student/tuitions/:id/reviews` (accepted application required, `rating` 1-5 + `feedback`, one review per student—updates if exists), `GET /api/tuitions/:id/reviews` (public), and `averageRating` + `reviewCount` included in `GET /api/tuitions/:id`. Verified all 9 cases.
 - S12: Added student bookmarks (`src/controllers/bookmarks.controller.js`, `src/routes/student.routes.js`) stored in `users.bookmarks`: `POST /api/student/bookmarks/:tuitionId` (approved+active check, no duplicates -> `409`, free plan max 5 -> `403`, pro unlimited), `DELETE /api/student/bookmarks/:tuitionId`, and `GET /api/student/bookmarks` (returns full tuition docs). Verified all 9 cases.
 - S11: Added stats & admin payments endpoints (`src/controllers/stats.controller.js`, `getAdminPayments` in `src/controllers/payments.controller.js`, wired into `src/routes/{student,tutor,admin}.routes.js`): `GET /api/student/stats` (`totalApplied`, `accepted`, `pending`, `plan`), `GET /api/tutor/stats` (`totalTuitions`, `activeApproved`, `totalApplicants`, `plan`), `GET /api/admin/stats` (`totalUsers`, `totalTutors`, `pendingTuitions`, `approvedTuitions`, `totalRevenue`), and `GET /api/admin/payments` (newest first). Verified all role guards and aggregations.
@@ -48,7 +49,7 @@ API base URL comes from NEXT_PUBLIC_API_URL.
 - [x] S11 Stats endpoints: student overview, tutor overview, admin overview (users, tutors, pending vs approved, revenue). Admin GET /payments.
 - [x] S12 Bookmarks (free max 5, pro unlimited): add/remove/list. Add to users or separate field, keep 4 collections only.
 - [x] S13 Reviews/ratings for accepted students (1-5 + feedback), stored inside tuitions or applications.
-- [ ] S14 Seed script (scripts/seed.js): 3 tutors, 1 admin, 12+ approved tuitions across Math, Physics, Programming, IELTS, English, Chemistry etc, sample applications. Idempotent.
+- [x] S14 Seed script (scripts/seed.js): 3 tutors, 1 admin, 12+ approved tuitions across Math, Physics, Programming, IELTS, English, Chemistry etc, sample applications. Idempotent.
 - [ ] S15 Production hardening: CORS for deployed client, error handler, 404 JSON, vercel.json if needed, README (purpose, features, packages, env list, admin creds).
 
 ## API Contract (source of truth, do not rename)
