@@ -1,6 +1,7 @@
 import { getTuitionsCollection } from "../config/db.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ensureIndexes } from "../utils/ensureIndexes.js";
+import { computeReviewStats, sortReviewsNewestFirst } from "../utils/reviews.js";
 import { escapeRegex, parseObjectId } from "../utils/validation.js";
 
 const PUBLIC_VISIBILITY_FILTER = {
@@ -8,11 +9,19 @@ const PUBLIC_VISIBILITY_FILTER = {
   isActive: true,
 };
 
-const formatTuition = (doc) => ({
-  ...doc,
-  id: doc._id.toString(),
-  _id: doc._id.toString(),
-});
+const formatTuition = (doc) => {
+  const reviews = sortReviewsNewestFirst(doc.reviews || []);
+  const { averageRating, reviewCount } = computeReviewStats(reviews);
+
+  return {
+    ...doc,
+    id: doc._id.toString(),
+    _id: doc._id.toString(),
+    reviews,
+    averageRating,
+    reviewCount,
+  };
+};
 
 export const getPublicTuitions = asyncHandler(async (req, res) => {
   await ensureIndexes();

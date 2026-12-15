@@ -9,6 +9,7 @@ import {
   getStudentBookmarks,
   removeStudentBookmark,
 } from "../controllers/bookmarks.controller.js";
+import { upsertStudentReview } from "../controllers/reviews.controller.js";
 import { getStudentStats } from "../controllers/stats.controller.js";
 import { verifyStudent, verifyToken } from "../middlewares/auth.middleware.js";
 
@@ -23,5 +24,6 @@ router.delete("/applications/:id", deleteStudentApplication);
 router.get("/bookmarks", getStudentBookmarks);
 router.post("/bookmarks/:tuitionId", addStudentBookmark);
 router.delete("/bookmarks/:tuitionId", removeStudentBookmark);
+router.post("/tuitions/:id/reviews", upsertStudentReview);
 
 export default router;
