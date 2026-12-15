@@ -4,6 +4,11 @@ import {
   deleteStudentApplication,
   getStudentApplications,
 } from "../controllers/applications.controller.js";
+import {
+  addStudentBookmark,
+  getStudentBookmarks,
+  removeStudentBookmark,
+} from "../controllers/bookmarks.controller.js";
 import { getStudentStats } from "../controllers/stats.controller.js";
 import { verifyStudent, verifyToken } from "../middlewares/auth.middleware.js";
 
@@ -15,5 +20,8 @@ router.get("/stats", getStudentStats);
 router.post("/applications", createStudentApplication);
 router.get("/applications", getStudentApplications);
 router.delete("/applications/:id", deleteStudentApplication);
+router.get("/bookmarks", getStudentBookmarks);
+router.post("/bookmarks/:tuitionId", addStudentBookmark);
+router.delete("/bookmarks/:tuitionId", removeStudentBookmark);
 
 export default router;
