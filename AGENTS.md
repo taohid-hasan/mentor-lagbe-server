@@ -20,6 +20,7 @@ API base URL comes from NEXT_PUBLIC_API_URL.
 10. Use sonner toasts for every submit / CRUD / auth action. Add loading + error states.
 
 ## Session Notes (latest first)
+- S15: Hardened production config (`trust proxy` and explicit CORS methods/headers in `src/app.js`, trailing-slash normalization and `VERCEL_URL` fallback in `src/config/env.js`, `VERCEL` cookie guard in `src/config/auth.js`, conditional listen + default export in `index.js`), added Vercel serverless handler (`api/index.js`, `vercel.json`), wrote `README.md`, and audited all route role guards + cold-start/404/bad-JSON/CORS responses.
 - Support (client C21): `src/controllers/tuitions.controller.js` now attaches additive `tutorPlan: "pro" | "free"` to `GET /api/tuitions`, `GET /api/tuitions/latest` and `GET /api/tuitions/:id` via `attachTutorPlans()` (looks up `users` by the tuition's `tutorEmail`, defaults to `"free"`; `formatTuition` output otherwise unchanged). Lets the client render the Verified Pro tutor badge on cards/details. Verified via live API (`tutorPlan` present for seeded pro + free tutors). No server checklist task ticked (supports client C21).
 - S14: Added idempotent `scripts/seed.js` (`npm run seed` in `package.json`) using BetterAuth `signUpEmail` + direct role/plan sync: 1 admin (`pro`), 4 tutors (3 `pro`, 1 `free`), 4 students (1 `pro`, 3 `free`), 17 tuitions (14 approved+active across Math, Physics, Chemistry, Programming, IELTS, English, Biology, ICT + 2 pending + 1 rejected), 10 sample applications, and 4 reviews. Verified idempotency across two runs and BetterAuth sign-in.
 - S13: Added tuition reviews (`src/controllers/reviews.controller.js`, `src/utils/reviews.js`, `src/controllers/tuitions.controller.js`, `src/routes/{student,tuitions}.routes.js`) stored in `tuitions.reviews[]`: `POST /api/student/tuitions/:id/reviews` (accepted application required, `rating` 1-5 + `feedback`, one review per student—updates if exists), `GET /api/tuitions/:id/reviews` (public), and `averageRating` + `reviewCount` included in `GET /api/tuitions/:id`. Verified all 9 cases.
@@ -51,7 +52,7 @@ API base URL comes from NEXT_PUBLIC_API_URL.
 - [x] S12 Bookmarks (free max 5, pro unlimited): add/remove/list. Add to users or separate field, keep 4 collections only.
 - [x] S13 Reviews/ratings for accepted students (1-5 + feedback), stored inside tuitions or applications.
 - [x] S14 Seed script (scripts/seed.js): 3 tutors, 1 admin, 12+ approved tuitions across Math, Physics, Programming, IELTS, English, Chemistry etc, sample applications. Idempotent.
-- [ ] S15 Production hardening: CORS for deployed client, error handler, 404 JSON, vercel.json if needed, README (purpose, features, packages, env list, admin creds).
+- [x] S15 Production hardening: CORS for deployed client, error handler, 404 JSON, vercel.json if needed, README (purpose, features, packages, env list, admin creds).
 
 ## API Contract (source of truth, do not rename)
 Base: {API_URL}/api. Auth header for protected routes: `Authorization: Bearer <jwt>`.
