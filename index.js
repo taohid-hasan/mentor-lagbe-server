@@ -21,8 +21,12 @@ export async function connectToMongoDB() {
   }
 }
 
-connectToMongoDB();
+if (!process.env.VERCEL) {
+  connectToMongoDB();
 
-app.listen(env.port, () => {
-  console.log(`Server is running on port: ${env.port}`);
-});
+  app.listen(env.port, () => {
+    console.log(`Server is running on port: ${env.port}`);
+  });
+}
+
+export default app;

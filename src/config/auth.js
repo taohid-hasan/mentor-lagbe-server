@@ -5,7 +5,8 @@ import { env } from "./env.js";
 
 const GLOBAL_AUTH_KEY = "__mentorLagbeAuthPromise";
 
-const isProduction = env.nodeEnv === "production";
+const isProduction =
+  env.nodeEnv === "production" || process.env.VERCEL === "1";
 
 export const getAuth = async () => {
   if (!globalThis[GLOBAL_AUTH_KEY]) {

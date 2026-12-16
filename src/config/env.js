@@ -7,23 +7,27 @@ const parseAllowedOrigins = (value) => {
 
   const origins = value
     .split(",")
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean);
 
   return origins.length > 0 ? origins : ["http://localhost:3000"];
 };
 
 const allowedOrigins = parseAllowedOrigins(process.env.CLIENT_URL);
+const defaultPort = Number(process.env.PORT) || 5000;
+const defaultServerUrl = process.env.VERCEL_URL
+  ? `https://${process.env.VERCEL_URL}`
+  : `http://localhost:${defaultPort}`;
 
 export const env = {
   nodeEnv: process.env.NODE_ENV || "development",
-  port: Number(process.env.PORT) || 5000,
+  port: defaultPort,
   clientOrigin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
-  primaryClientUrl: allowedOrigins[0].replace(/\/+$/, ""),
+  primaryClientUrl: allowedOrigins[0],
   trustedOrigins: allowedOrigins,
   mongodbUri: process.env.MONGODB_URI || process.env.MONGO_URI || "",
   betterAuthSecret: process.env.BETTER_AUTH_SECRET || "",
-  betterAuthUrl: process.env.BETTER_AUTH_URL || `http://localhost:${Number(process.env.PORT) || 5000}`,
+  betterAuthUrl: (process.env.BETTER_AUTH_URL || defaultServerUrl).replace(/\/+$/, ""),
   jwtSecret: process.env.JWT_SECRET || "",
   stripeSecretKey: process.env.STRIPE_SECRET_KEY || "",
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || "",
