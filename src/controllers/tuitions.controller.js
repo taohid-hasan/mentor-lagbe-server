@@ -1,4 +1,4 @@
-import { getTuitionsCollection } from "../config/db.js";
+import { getTuitionsCollection, getUsersCollection } from "../config/db.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ensureIndexes } from "../utils/ensureIndexes.js";
 import { computeReviewStats, sortReviewsNewestFirst } from "../utils/reviews.js";
@@ -21,6 +21,37 @@ const formatTuition = (doc) => {
     averageRating,
     reviewCount,
   };
+};
+
+/**
+ * Adds the tutor's plan (`"pro" | "free"`) to public tuition payloads so the
+ * client can render the Verified Pro badge. Additive: never mutates the doc.
+ */
+const attachTutorPlans = async (items) => {
+  const emails = Array.from(
+    new Set(items.map((item) => item.tutorEmail).filter((email) => typeof email === "string" && email)),
+  );
+
+  let planByEmail = new Map();
+  if (emails.length > 0) {
+    const usersCollection = await getUsersCollection();
+    const tutors = await usersCollection
+      .find(
+        { email: { $in: emails } },
+        { projection: { email: 1, plan: 1 } },
+      )
+      .toArray();
+    planByEmail = new Map(
+      tutors.map((tutor) => [tutor.email, tutor.plan === "pro" ? "pro" : "free"]),
+    );
+  }
+
+  return items.map((item) =>
+    formatTuition({
+      ...item,
+      tutorPlan: planByEmail.get(item.tutorEmail) ?? "free",
+    }),
+  );
 };
 
 export const getPublicTuitions = asyncHandler(async (req, res) => {
@@ -64,7 +95,7 @@ export const getPublicTuitions = asyncHandler(async (req, res) => {
   const pages = Math.ceil(total / limit);
 
   res.status(200).json({
-    items: items.map(formatTuition),
+    items: await attachTutorPlans(items),
     total,
     page,
     pages,
@@ -82,7 +113,7 @@ export const getLatestTuitions = asyncHandler(async (_req, res) => {
     .toArray();
 
   res.status(200).json({
-    items: items.map(formatTuition),
+    items: await attachTutorPlans(items),
   });
 });
 
@@ -119,7 +150,9 @@ export const getPublicTuitionById = asyncHandler(async (req, res) => {
     return res.status(404).json({ message: "Tuition not found" });
   }
 
+  const [item] = await attachTutorPlans([tuition]);
+
   res.status(200).json({
-    item: formatTuition(tuition),
+    item,
   });
 });
