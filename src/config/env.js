@@ -29,6 +29,10 @@ export const env = {
   betterAuthSecret: process.env.BETTER_AUTH_SECRET || "",
   betterAuthUrl: (process.env.BETTER_AUTH_URL || defaultServerUrl).replace(/\/+$/, ""),
   jwtSecret: process.env.JWT_SECRET || "",
-  stripeSecretKey: process.env.STRIPE_SECRET_KEY || "",
-  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || "",
+  get stripeSecretKey() {
+    return (process.env.STRIPE_SECRET_KEY || "").trim();
+  },
+  get stripeWebhookSecret() {
+    return (process.env.STRIPE_WEBHOOK_SECRET || "").trim();
+  },
 };

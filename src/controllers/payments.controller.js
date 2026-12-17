@@ -10,16 +10,19 @@ const PLAN_PRICING = {
 };
 
 let stripeInstance = null;
+let cachedStripeKey = "";
 
 const getStripeClient = (req) => {
   if (req.app?.locals?.stripe) {
     return req.app.locals.stripe;
   }
-  if (!env.stripeSecretKey) {
+  const secretKey = (process.env.STRIPE_SECRET_KEY || "").trim();
+  if (!secretKey) {
     throw new Error("STRIPE_SECRET_KEY is not configured");
   }
-  if (!stripeInstance) {
-    stripeInstance = new Stripe(env.stripeSecretKey);
+  if (!stripeInstance || cachedStripeKey !== secretKey) {
+    stripeInstance = new Stripe(secretKey);
+    cachedStripeKey = secretKey;
   }
   return stripeInstance;
 };
@@ -131,7 +134,6 @@ export const createCheckoutSession = asyncHandler(async (req, res) => {
   const stripe = getStripeClient(req);
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
-    payment_method_types: ["card"],
     customer_email: req.user.email,
     line_items: [
       {
@@ -195,7 +197,8 @@ export const handleStripeWebhook = asyncHandler(async (req, res) => {
   }
 
   const webhookSecret =
-    req.app?.locals?.stripeWebhookSecret || env.stripeWebhookSecret;
+    req.app?.locals?.stripeWebhookSecret ||
+    (process.env.STRIPE_WEBHOOK_SECRET || "").trim();
   if (!webhookSecret) {
     throw new Error("STRIPE_WEBHOOK_SECRET is not configured");
   }

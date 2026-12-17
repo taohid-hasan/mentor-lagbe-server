@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { MongoClient } from "mongodb";
 import app from "./src/app.js";
 import { env } from "./src/config/env.js";
