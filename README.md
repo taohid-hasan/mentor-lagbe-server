@@ -2,13 +2,9 @@
 
 Backend REST API for **MentorLagbe**, a tuition finder and tutor–student matching platform built with Express 5, MongoDB, BetterAuth, JWT, and Stripe.
 
-- **Live API URL:** `https://your-server-domain.vercel.app`
-- **Live Client URL:** `https://your-client-domain.vercel.app`
+- **Live API URL:** `https://mentor-lagbe-client-self.vercel.app`
+- **Live Client URL:** `https://mentor-lagbe-server-amber.vercel.app`
 
-## Admin Credentials (Seeded Demo)
-
-- **Email:** `admin@mentorlagbe.com`
-- **Password:** `<SEED_DEMO_PASSWORD>` (defaults to `Mentor@2026` when running `npm run seed` locally; override via `SEED_DEMO_PASSWORD` in `.env` for non-local use)
 
 ## Core Features
 
